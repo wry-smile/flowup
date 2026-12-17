@@ -1,0 +1,27 @@
+{
+  "name": "simple-plugin",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "A Node-RED editor plugin built with Flowup.",
+  "license": "MIT",
+  "keywords": ["node-red", "flowup", "node-red-plugin"],
+  "main": "./dist/simple-plugin.js",
+  "files": ["dist"],
+  "scripts": { "build": "flowup build", "dev": "flowup dev", "typecheck": "tsc -b" },
+  "devDependencies": {
+    "@types/jquery": "catalog:",
+    "@types/node": "catalog:",
+    "@types/node-red": "catalog:",
+    "@wry-smile/flowup": "catalog:",
+    "node-red": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "vue": "catalog:",
+    "unocss": "catalog:"
+  },
+  "node-red": {
+    "scope": "simple-plugin",
+    "plugins": { "simple-plugin": "dist/simple-plugin.js" }
+  }
+}

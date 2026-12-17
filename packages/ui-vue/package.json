@@ -1,0 +1,30 @@
+{
+  "name": "@flowup-internal/ui-vue",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/theme.css",
+    "./showcase": "./examples/showcase/index.ts",
+    "./showcase/model": "./examples/showcase/model.ts"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "catalog": "node catalog.mjs",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@types/node-red": "catalog:",
+    "typescript": "catalog:",
+    "vue": "catalog:",
+    "vue-tsc": "^3.4.2"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "catalog:"
+  }
+}

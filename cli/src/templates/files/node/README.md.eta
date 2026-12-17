@@ -1,0 +1,68 @@
+# <%= it.ctx.name %>
+
+A Node-RED custom node scaffolded with [flowup](https://github.com/wry-smile/flowup).
+
+## UI Stack
+
+<% if (it.ctx.clientFramework === 'vue') { %>- **Vue** (SFC, .vue files)
+<% } else if (it.ctx.clientFramework === 'solid') { %>- **Solid** (TSX files)
+<% } %>
+<% if (it.ctx.unocss) { %>- **UnoCSS Wind4** (scoped atomic CSS)
+<% } %>
+
+## Client Helpers
+
+- `@wry-smile/flowup/client` provides shared editor helpers.
+- `@wry-smile/flowup/client/<%= it.ctx.clientFramework %>` provides the data and editor APIs.
+<% if (it.ctx.unocss) { %>- UnoCSS styles are scoped to `data-flowup-scope`; popup mount nodes need the same attribute.
+<% } %>
+- `constant/index.ts` defines `NODE_SCOPE`, `NODE_I18N_ROOT`, `NODE_NAME` and `NODE_PALETTE_LABEL`. Edit the top-level `title` under each message root to translate the palette label and the default canvas label.
+
+## Translations
+
+Install [x18n for VS Code](https://marketplace.visualstudio.com/items?itemName=antfu.x18n) and run `x18n: Set Display Locale`. The generated `x18n.config.ts` maps `$t('label.name')` to `<%= it.ctx.name %>.label.name` in `locales/{locale}/<%= it.ctx.name %>.json`. Keep the translation key literal for inline previews.
+
+## Layout
+
+```
+<%= it.ctx.name %>/
+├── package.json
+├── flowup.config.ts
+├── constant/
+├── runtime/
+├── client/
+├── types/
+├── locales/
+├── icons/
+└── resources/
+```
+
+## Build
+
+```
+pnpm install
+pnpm build
+```
+
+## Preview in Node-RED
+
+```
+pnpm dev
+```
+
+Flowup builds the package and starts Node-RED with `nodesDir` pointing at `dist/`. Source changes trigger a rebuild and one restart after the final successful build. Configure the preview with `nodeRed` in `flowup.config.ts`.
+
+<% if (it.ctx.solid) { %>
+## Editor Components
+
+Browse the [Solid editor components](https://github.com/wry-smile/flowup/tree/main/packages/ui-solid) and the [flowup-components skill](https://github.com/wry-smile/flowup/blob/main/cli/skills/flowup-components/SKILL.md). Copy selected sources and their dependencies into `client/ui/`. These components use Solid 2 and scoped UnoCSS. Import `./ui/theme.css` once and add `data-fui-root` to your scoped editor root.
+<% } %>
+
+Produces `dist/<%= it.ctx.name %>.js`, `dist/<%= it.ctx.name %>.html`, locales, icons, resources, and `package.json`.
+
+## Package
+
+```
+pnpm build
+npm pack --dry-run
+```

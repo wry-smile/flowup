@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "jsx": "react-jsx" },
+  "exclude": [],
+  "include": ["client/**/*.tsx", "../../showcase/**/*.tsx", "../../types/globals.d.ts"]
+}

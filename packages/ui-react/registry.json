@@ -1,0 +1,755 @@
+{
+  "framework": "react",
+  "browserSource": "packages/ui-browser/src",
+  "coreSource": "packages/ui-core/src",
+  "theme": "src/theme.css",
+  "themeSource": "packages/ui-browser/src/theme.css",
+  "components": {
+    "alert": {
+      "path": "src/alert",
+      "exports": [
+        "Alert"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts",
+        "types.ts"
+      ],
+      "shared": [],
+      "core": [],
+      "browser": [],
+      "components": [],
+      "dependencies": []
+    },
+    "async-search-select": {
+      "path": "src/async-search-select",
+      "exports": [
+        "AsyncSearchSelect"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/popup.tsx",
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts",
+        "core/option.ts",
+        "core/select.ts"
+      ],
+      "browser": [
+        "browser/floating.ts",
+        "browser/navigation.ts",
+        "browser/overlay.ts",
+        "browser/select-styles.ts"
+      ],
+      "components": [
+        "icons"
+      ],
+      "dependencies": [
+        "@floating-ui/dom"
+      ]
+    },
+    "button": {
+      "path": "src/button",
+      "exports": [
+        "Button"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts",
+        "types.ts"
+      ],
+      "shared": [],
+      "core": [],
+      "browser": [
+        "browser/action-styles.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "checkbox": {
+      "path": "src/checkbox",
+      "exports": [
+        "Checkbox"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts"
+      ],
+      "browser": [
+        "browser/choice-styles.ts"
+      ],
+      "components": [
+        "icons"
+      ],
+      "dependencies": []
+    },
+    "checkbox-group": {
+      "path": "src/checkbox-group",
+      "exports": [
+        "CheckboxGroup"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/checkbox-group.ts",
+        "core/control.ts",
+        "core/option.ts"
+      ],
+      "browser": [
+        "browser/choice-styles.ts"
+      ],
+      "components": [
+        "icons"
+      ],
+      "dependencies": []
+    },
+    "code-editor": {
+      "path": "src/code-editor",
+      "exports": [
+        "CodeEditor"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts",
+        "types.ts"
+      ],
+      "shared": [],
+      "core": [
+        "core/control.ts"
+      ],
+      "browser": [
+        "browser/editor-styles.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "collapse": {
+      "path": "src/collapse",
+      "exports": [
+        "Collapse"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts",
+        "types.ts"
+      ],
+      "shared": [],
+      "core": [],
+      "browser": [
+        "browser/action-styles.ts"
+      ],
+      "components": [
+        "icons"
+      ],
+      "dependencies": []
+    },
+    "date-time-picker": {
+      "path": "src/date-time-picker",
+      "exports": [
+        "DateTimePicker"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts",
+        "time-column.tsx",
+        "types.ts"
+      ],
+      "shared": [
+        "shared/overlay.ts",
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts",
+        "core/date.ts"
+      ],
+      "browser": [
+        "browser/date-styles.ts",
+        "browser/overlay.ts"
+      ],
+      "components": [],
+      "dependencies": [
+        "@floating-ui/dom"
+      ]
+    },
+    "dialog": {
+      "path": "src/dialog",
+      "exports": [
+        "Dialog"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts",
+        "types.ts"
+      ],
+      "shared": [
+        "shared/overlay.ts"
+      ],
+      "core": [],
+      "browser": [
+        "browser/overlay-styles.ts",
+        "browser/overlay.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "drawer": {
+      "path": "src/drawer",
+      "exports": [
+        "Drawer"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts",
+        "types.ts"
+      ],
+      "shared": [
+        "shared/overlay.ts"
+      ],
+      "core": [],
+      "browser": [
+        "browser/overlay-styles.ts",
+        "browser/overlay.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "editable-list": {
+      "path": "src/editable-list",
+      "exports": [
+        "EditableList"
+      ],
+      "files": [
+        "control.tsx",
+        "drag.ts",
+        "index.ts",
+        "types.ts"
+      ],
+      "shared": [],
+      "core": [
+        "core/list.ts"
+      ],
+      "browser": [
+        "browser/list-styles.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "form-row": {
+      "path": "src/form-row",
+      "exports": [
+        "FormRow"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [],
+      "core": [],
+      "browser": [],
+      "components": [],
+      "dependencies": []
+    },
+    "icon-button": {
+      "path": "src/icon-button",
+      "exports": [
+        "IconButton"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts",
+        "types.ts"
+      ],
+      "shared": [],
+      "core": [],
+      "browser": [
+        "browser/action-styles.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "icons": {
+      "path": "src/icons",
+      "exports": [
+        "Icon"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [],
+      "core": [],
+      "browser": [],
+      "components": [],
+      "dependencies": []
+    },
+    "input": {
+      "path": "src/input",
+      "exports": [
+        "TextInput"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts",
+        "core/text.ts"
+      ],
+      "browser": [
+        "browser/input-styles.ts"
+      ],
+      "components": [
+        "icons"
+      ],
+      "dependencies": []
+    },
+    "input-group": {
+      "path": "src/input-group",
+      "exports": [
+        "InputGroup"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts"
+      ],
+      "browser": [
+        "browser/input-styles.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "input-number": {
+      "path": "src/input-number",
+      "exports": [
+        "InputNumber",
+        "NumberInput"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts",
+        "core/number.ts"
+      ],
+      "browser": [
+        "browser/number-styles.ts"
+      ],
+      "components": [
+        "icons"
+      ],
+      "dependencies": []
+    },
+    "loading": {
+      "path": "src/loading",
+      "exports": [
+        "Loading"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts",
+        "types.ts"
+      ],
+      "shared": [],
+      "core": [],
+      "browser": [
+        "browser/action-styles.ts"
+      ],
+      "components": [
+        "icons"
+      ],
+      "dependencies": []
+    },
+    "multi-select": {
+      "path": "src/multi-select",
+      "exports": [
+        "MultiSelect"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/popup.tsx",
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts",
+        "core/multi-select.ts",
+        "core/option.ts"
+      ],
+      "browser": [
+        "browser/floating.ts",
+        "browser/navigation.ts",
+        "browser/overlay.ts",
+        "browser/select-styles.ts"
+      ],
+      "components": [
+        "icons"
+      ],
+      "dependencies": [
+        "@floating-ui/dom"
+      ]
+    },
+    "popover": {
+      "path": "src/popover",
+      "exports": [
+        "Popover"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts",
+        "types.ts"
+      ],
+      "shared": [
+        "shared/overlay.ts"
+      ],
+      "core": [],
+      "browser": [
+        "browser/overlay-styles.ts",
+        "browser/overlay.ts"
+      ],
+      "components": [],
+      "dependencies": [
+        "@floating-ui/dom"
+      ]
+    },
+    "radio": {
+      "path": "src/radio",
+      "exports": [
+        "Radio"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts"
+      ],
+      "browser": [
+        "browser/choice-styles.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "radio-group": {
+      "path": "src/radio-group",
+      "exports": [
+        "RadioGroup"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts",
+        "core/option.ts",
+        "core/radio-group.ts"
+      ],
+      "browser": [
+        "browser/choice-styles.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "range-input": {
+      "path": "src/range-input",
+      "exports": [
+        "RangeInput"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts",
+        "core/range-input.ts"
+      ],
+      "browser": [
+        "browser/input-styles.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "search-select": {
+      "path": "src/search-select",
+      "exports": [
+        "SearchSelect"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/popup.tsx",
+        "shared/single.tsx",
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts",
+        "core/option.ts",
+        "core/select.ts"
+      ],
+      "browser": [
+        "browser/floating.ts",
+        "browser/navigation.ts",
+        "browser/overlay.ts",
+        "browser/select-styles.ts"
+      ],
+      "components": [
+        "icons"
+      ],
+      "dependencies": [
+        "@floating-ui/dom"
+      ]
+    },
+    "segmented": {
+      "path": "src/segmented",
+      "exports": [
+        "Segmented"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts",
+        "core/option.ts",
+        "core/segmented.ts"
+      ],
+      "browser": [
+        "browser/choice-styles.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "select": {
+      "path": "src/select",
+      "exports": [
+        "Select"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/popup.tsx",
+        "shared/single.tsx",
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts",
+        "core/option.ts",
+        "core/select.ts"
+      ],
+      "browser": [
+        "browser/floating.ts",
+        "browser/navigation.ts",
+        "browser/overlay.ts",
+        "browser/select-styles.ts"
+      ],
+      "components": [
+        "icons"
+      ],
+      "dependencies": [
+        "@floating-ui/dom"
+      ]
+    },
+    "switch": {
+      "path": "src/switch",
+      "exports": [
+        "Switch"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts"
+      ],
+      "browser": [
+        "browser/choice-styles.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "tabs": {
+      "path": "src/tabs",
+      "exports": [
+        "Tabs"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts",
+        "types.ts"
+      ],
+      "shared": [],
+      "core": [],
+      "browser": [
+        "browser/action-styles.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "tag": {
+      "path": "src/tag",
+      "exports": [
+        "Tag",
+        "Badge"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts",
+        "types.ts"
+      ],
+      "shared": [],
+      "core": [],
+      "browser": [
+        "browser/action-styles.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "textarea": {
+      "path": "src/textarea",
+      "exports": [
+        "Textarea"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts",
+        "core/text.ts"
+      ],
+      "browser": [
+        "browser/input-styles.ts"
+      ],
+      "components": [
+        "icons"
+      ],
+      "dependencies": []
+    },
+    "tooltip": {
+      "path": "src/tooltip",
+      "exports": [
+        "Tooltip"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts",
+        "types.ts"
+      ],
+      "shared": [],
+      "core": [],
+      "browser": [
+        "browser/overlay-styles.ts"
+      ],
+      "components": [],
+      "dependencies": []
+    },
+    "tree-select": {
+      "path": "src/tree-select",
+      "exports": [
+        "TreeSelect"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts"
+      ],
+      "shared": [
+        "shared/popup.tsx",
+        "shared/value.ts"
+      ],
+      "core": [
+        "core/control.ts",
+        "core/option.ts",
+        "core/tree.ts"
+      ],
+      "browser": [
+        "browser/floating.ts",
+        "browser/navigation.ts",
+        "browser/overlay.ts",
+        "browser/select-styles.ts"
+      ],
+      "components": [
+        "icons"
+      ],
+      "dependencies": [
+        "@floating-ui/dom"
+      ]
+    },
+    "typed-input": {
+      "path": "src/typed-input",
+      "exports": [
+        "TypedInput"
+      ],
+      "files": [
+        "control.tsx",
+        "index.ts",
+        "types.ts"
+      ],
+      "shared": [],
+      "core": [
+        "core/control.ts",
+        "core/typed-input.ts"
+      ],
+      "browser": [
+        "browser/editor-styles.ts"
+      ],
+      "components": [
+        "icons",
+        "input",
+        "input-number",
+        "select"
+      ],
+      "dependencies": []
+    }
+  }
+}

@@ -1,0 +1,32 @@
+import type { EditorRED } from 'node-red'
+<% if (!it.ctx.unocss) { -%>
+import './config-panel.css'
+<% } -%>
+import type { <%= it.ctx.properName %>ClientNodeProperties } from '../types'
+import { defineEditor } from '@wry-smile/flowup/client/<%= it.ctx.clientFramework %>'
+<% if (it.ctx.unocss) { -%>
+import 'virtual:uno.css'
+<% } -%>
+import App from './App<%= it.ctx.clientFramework === 'vue' ? '.vue' : '' %>'
+import { $t, data } from './hydrate'
+import { NODE_NAME, NODE_PALETTE_LABEL, NODE_SCOPE } from '../constant'
+
+declare const RED: EditorRED
+const editor = defineEditor({
+  data,
+  target: `#dialog-form [data-flowup-scope="${NODE_SCOPE}"].flowup-<%= it.ctx.clientFramework %>-root`,
+  component: App,
+})
+
+RED.nodes.registerType<<%= it.ctx.properName %>ClientNodeProperties>(NODE_NAME, {
+  category: 'function',
+  color: '#a6bbcf',
+  icon: '<%= it.ctx.resourceEntry ? `${it.ctx.resourceEntry}-` : '' %>icon.svg',
+  ...editor,
+  inputs: 1,
+  outputs: 1,
+  paletteLabel: () => NODE_PALETTE_LABEL($t),
+  label() {
+    return this.name || NODE_PALETTE_LABEL($t)
+  },
+})

@@ -1,0 +1,8 @@
+{
+  "vue-node": {
+    "title": "Vue Showcase",
+    "label": {
+      "name": "Name"
+    }
+  }
+}

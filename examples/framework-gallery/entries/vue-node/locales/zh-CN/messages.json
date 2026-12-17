@@ -1,0 +1,8 @@
+{
+  "vue-node": {
+    "title": "Vue 组件展示",
+    "label": {
+      "name": "名称"
+    }
+  }
+}

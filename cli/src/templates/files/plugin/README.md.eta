@@ -1,0 +1,54 @@
+# <%= it.ctx.name %>
+
+A Node-RED editor plugin scaffolded with [flowup](https://github.com/wry-smile/flowup).
+
+## UI Stack
+
+<% if (it.ctx.clientFramework === 'vue') { %>- Vue sidebar plugin
+<% } else if (it.ctx.clientFramework === 'solid') { %>- Solid sidebar plugin
+<% } %>
+<% if (it.ctx.unocss) { %>- UnoCSS Wind4 with a Flowup scope
+<% } %>
+
+- `@wry-smile/flowup/client` provides shared editor helpers.
+- `@wry-smile/flowup/client/<%= it.ctx.clientFramework %>` provides the data and editor APIs.
+<% if (it.ctx.unocss) { %>- UnoCSS styles are scoped to `data-flowup-scope`; popup mount nodes need the same attribute.
+<% } %>
+- Shared constants are generated in `constant/index.ts`.
+
+## Translations
+
+Install [x18n for VS Code](https://marketplace.visualstudio.com/items?itemName=antfu.x18n) and run `x18n: Set Display Locale`. The generated `x18n.config.ts` maps `$t('label.name')` to `<%= it.ctx.name %>.label.name` in `locales/{locale}/<%= it.ctx.name %>.json`. Keep the translation key literal for inline previews.
+
+## Layout
+
+```
+<%= it.ctx.name %>/
+├── package.json
+├── flowup.config.ts
+├── constant/
+├── runtime/
+├── client/
+├── types/
+├── locales/
+├── icons/
+└── resources/
+```
+
+## Build and Package
+
+```
+pnpm install
+pnpm build
+npm pack --dry-run
+```
+
+Run `pnpm dev` to build and preview this plugin in Node-RED. Source changes rebuild the package and restart Node-RED. The preview uses `dist/` as `nodesDir`; configure it with `nodeRed` in `flowup.config.ts`.
+
+<% if (it.ctx.solid) { %>
+## Editor Components
+
+Browse the [Solid editor components](https://github.com/wry-smile/flowup/tree/main/packages/ui-solid) and the [flowup-components skill](https://github.com/wry-smile/flowup/blob/main/cli/skills/flowup-components/SKILL.md). Copy selected sources and their dependencies into `client/ui/`. These components use Solid 2 and scoped UnoCSS. Import `./ui/theme.css` once and add `data-fui-root` to your scoped editor root.
+<% } %>
+
+A full build generates a Node-RED module in `dist/`.

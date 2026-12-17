@@ -1,0 +1,5 @@
+  <div
+    data-flowup-scope="<%= it.ctx.scope %>"
+    class="flowup-<%= it.ctx.clientFramework %>-root"
+    style="contain: inline-size"
+  ></div>

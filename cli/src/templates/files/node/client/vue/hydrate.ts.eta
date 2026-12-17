@@ -1,0 +1,19 @@
+import { createClientI18n } from '@wry-smile/flowup/client'
+import { defineData } from '@wry-smile/flowup/client/vue'
+import { <%= it.i18nConstant %> } from '../constant'
+import type { <%= it.ctx.properName %>Properties } from '../types'
+
+export const $t = createClientI18n(RED, <%= it.i18nConstant %>)
+
+export const DEFAULT_HYDRATE_STATE: <%= it.ctx.properName %>Properties = {
+  name: undefined,
+  framework: 'Vue',
+  mode: 'normal',
+  enabled: true,
+  price: 12,
+  quantity: 2,
+  items: ['Vue', 'React', 'Solid'],
+}
+
+export const data = defineData(DEFAULT_HYDRATE_STATE)
+export const { useData } = data

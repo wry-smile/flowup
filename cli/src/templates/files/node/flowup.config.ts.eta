@@ -1,0 +1,37 @@
+<%
+const imports = []
+const plugins = []
+if (it.ctx.unocss) {
+  imports.push("import UnoCSS from 'unocss/vite'")
+  plugins.push('UnoCSS({ presets: [presetFlowupWind4({ scope })] })')
+}
+if (it.ctx.clientFramework === 'vue') {
+  imports.push("import vue from '@vitejs/plugin-vue'")
+  plugins.push('vue()')
+}
+if (it.ctx.clientFramework === 'solid') {
+  imports.push("import solid from '@solidjs/vite-plugin'")
+  plugins.push('solid()')
+}
+-%>
+import { defineConfig<%= it.ctx.unocss ? ', presetFlowupWind4' : '' %> } from '@wry-smile/flowup'
+<%= imports.join('\n') %>
+import { fileURLToPath } from 'node:url'
+import { NODE_SCOPE as scope } from './constant'
+
+const sharedAlias = {
+  '@': fileURLToPath(new URL('.', import.meta.url)),
+}
+
+export default defineConfig({
+  scope,
+  entries: {
+    [scope]: { type: 'node', root: '.', output: scope, nodeRedName: scope },
+  },
+  vite: {
+    shared: { resolve: { alias: sharedAlias } },
+<% if (plugins.length) { -%>
+    editor: () => ({ plugins: [<%= plugins.join(', ') %>] }),
+<% } -%>
+  },
+})

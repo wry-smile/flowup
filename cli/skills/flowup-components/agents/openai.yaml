@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Flowup Components'
+  short_description: 'Add or update Solid controls in Node-RED editors'
+  default_prompt: 'Use $flowup-components to integrate editable controls into my Solid Node-RED editor.'

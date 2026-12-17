@@ -1,0 +1,8 @@
+import { defineX18nConfig } from '@wry-smile/flowup/x18n'
+import { <%= it.i18nConstant %> } from './constant/index'
+
+export default defineX18nConfig({
+  root: <%= it.i18nConstant %>,
+<% if (it.filename !== it.name + '.json') { %>  filename: '<%= it.filename %>',
+<% } %>  sourceLocale: '<%= it.locale %>',
+})

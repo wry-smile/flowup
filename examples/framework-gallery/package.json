@@ -1,0 +1,44 @@
+{
+  "name": "framework-gallery",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "flowup build",
+    "dev": "flowup dev",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p entries/solid-node/tsconfig.json && tsc --noEmit -p entries/gallery-plugin/tsconfig.json && tsc --noEmit -p entries/react-node/tsconfig.json",
+    "showcase:react": "vite --config vite.showcase.ts --host 127.0.0.1",
+    "showcase:vue": "vite --config vite.showcase.ts --host 127.0.0.1 --open /vue.html"
+  },
+  "node-red": {
+    "scope": "framework-gallery"
+  },
+  "devDependencies": {
+    "@types/jquery": "catalog:",
+    "@types/node": "catalog:",
+    "@types/node-red": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "@wry-smile/flowup": "catalog:",
+    "node-red": "catalog:",
+    "solid-js": "catalog:",
+    "typescript": "catalog:",
+    "unocss": "catalog:",
+    "vite": "catalog:",
+    "@solidjs/vite-plugin": "catalog:",
+    "@solidjs/web": "catalog:",
+    "vue": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@flowup-internal/ui-react": "workspace:*",
+    "@flowup-internal/ui-vue": "workspace:*"
+  },
+  "dependencies": {
+    "date-fns": "^4.4.0",
+    "nanoid": "^6.0.2"
+  }
+}
