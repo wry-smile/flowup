@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { appendFile, symlink, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import test from 'node:test'
@@ -13,26 +13,24 @@ const execFileAsync = promisify(execFile)
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const cliDir = join(repositoryRoot, 'cli')
 const probeScript = join(repositoryRoot, 'cli/test/helpers/node-red-probe.mjs')
-const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-const pnpmCommand = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
+// execFile cannot launch Windows .cmd shims directly.
+const windows = process.platform === 'win32'
+const npmCommand = windows
+  ? join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js')
+  : 'npm'
+const pnpmCommand = windows ? (process.env.npm_execpath ?? 'pnpm.exe') : 'pnpm'
 
 test(
   'published CLI drives gen, build, pack, install, and Node-RED load',
   {
     skip: process.env.FLOWUP_SKIP_RELEASE_E2E ? 'FLOWUP_SKIP_RELEASE_E2E is set' : false,
-    timeout: Number(process.env.FLOWUP_E2E_TIMEOUT_MS ?? 240_000),
+    timeout: Number(process.env.FLOWUP_E2E_TIMEOUT_MS ?? 600_000),
   },
   async t => {
     const rootDir = await createTemporaryRoot(t, 'flowup-release-e2e-')
     const packDir = join(rootDir, 'packs')
     const consumerDir = join(rootDir, 'consumer')
     const componentsDir = join(consumerDir, 'components')
-    const previousNpmCache = process.env.npm_config_cache
-    process.env.npm_config_cache = process.env.FLOWUP_E2E_NPM_CACHE ?? join(rootDir, 'npm-cache')
-    t.after(() => {
-      if (previousNpmCache === undefined) delete process.env.npm_config_cache
-      else process.env.npm_config_cache = previousNpmCache
-    })
     await mkdir(packDir, { recursive: true })
     await mkdir(componentsDir, { recursive: true })
 
@@ -55,23 +53,24 @@ test(
     })
     await run(npmCommand, installArguments(cliPack.tarball), { cwd: consumerDir })
 
-    // Use the workspace Vue toolchain with the packed CLI under test.
-    for (const dependency of ['vue', '@vitejs/plugin-vue']) {
-      const target = join(consumerDir, 'node_modules', dependency)
-      await mkdir(dirname(target), { recursive: true })
-      if (!existsSync(target))
-        await symlink(
-          join(repositoryRoot, 'examples/framework-gallery/node_modules', dependency),
-          target,
-          'dir',
-        )
+    const installed = join(consumerDir, 'node_modules/@wry-smile/flowup')
+    const manifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'))
+    assert.equal(manifest.version, cliPack.version)
+    for (const entry of Object.values(manifest.exports)) {
+      for (const path of [entry.types, entry.import])
+        assert.ok(existsSync(join(installed, path)), `Missing packed entry ${path}`)
     }
-    const flowupBin = join(
+    for (const deps of [manifest.dependencies, manifest.peerDependencies]) {
+      for (const version of Object.values(deps))
+        assert.doesNotMatch(version, /^(catalog|workspace|link|file):/)
+    }
+    const binShim = join(
       consumerDir,
       'node_modules/.bin',
       process.platform === 'win32' ? 'flowup.cmd' : 'flowup',
     )
-    assert.equal(existsSync(flowupBin), true)
+    assert.equal(existsSync(binShim), true)
+    const flowupBin = windows ? join(installed, manifest.bin.flowup) : binShim
 
     await run(
       flowupBin,
@@ -110,6 +109,37 @@ test(
 
     const nodeDir = join(componentsDir, 'e2e-node')
     const pluginDir = join(componentsDir, 'e2e-plugin')
+    const mixedDir = join(componentsDir, 'mixed')
+    await run(flowupBin, ['gen', 'package', 'mixed'], { cwd: componentsDir })
+    for (const [type, name, framework] of [
+      ['node', 'solid-node', 'solid'],
+      ['plugin', 'solid-plugin', 'solid'],
+      ['node', 'vue-node', 'vue'],
+    ]) {
+      await run(flowupBin, ['gen', 'add', type, name, '--framework', framework, '--unocss'], {
+        cwd: mixedDir,
+      })
+    }
+
+    // Install only build dependencies alongside the packed CLI, outside the repository.
+    const tools = new Map()
+    for (const dir of [nodeDir, pluginDir, mixedDir]) {
+      const { devDependencies } = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'))
+      assert.equal(devDependencies[manifest.name], `^${manifest.version}`)
+      for (const [name, version] of Object.entries(devDependencies)) {
+        if (name === manifest.name || name === 'node-red' || name.startsWith('@types/')) continue
+        tools.set(name, version)
+      }
+    }
+    await run(
+      npmCommand,
+      installArguments(...Array.from(tools, ([name, version]) => `${name}@${version}`)),
+      { cwd: consumerDir },
+    )
+    await run(flowupBin, ['build'], { cwd: mixedDir })
+    for (const name of ['solid-node', 'solid-plugin', 'vue-node'])
+      assert.ok(existsSync(join(mixedDir, 'dist', name, name + '.html')), name)
+
     await writeFile(join(nodeDir, 'resources/e2e.txt'), 'e2e-node-resource\n', 'utf8')
     await appendFile(
       join(nodeDir, 'client/editor.html'),
@@ -238,6 +268,7 @@ async function installNodeRedPackages(userDir, tarballs) {
 function installArguments(...packages) {
   return [
     'install',
+    '--prefer-offline',
     '--ignore-scripts',
     '--no-audit',
     '--no-fund',
@@ -259,14 +290,22 @@ async function runNodeRedProbe(rootDir, fileName, config) {
 
 async function run(command, args, options) {
   try {
-    return await execFileAsync(command, args, {
-      ...options,
-      env: {
-        ...process.env,
-        NO_COLOR: '1',
+    const script = windows && /\.[cm]?js$/i.test(command)
+    return await execFileAsync(
+      script ? process.execPath : command,
+      script ? [command, ...args] : args,
+      {
+        ...options,
+        env: {
+          ...process.env,
+          ...(process.env.FLOWUP_E2E_NPM_CACHE && {
+            npm_config_cache: process.env.FLOWUP_E2E_NPM_CACHE,
+          }),
+          NO_COLOR: '1',
+        },
+        maxBuffer: 20 * 1024 * 1024,
       },
-      maxBuffer: 20 * 1024 * 1024,
-    })
+    )
   } catch (error) {
     const details = [error.message, error.stdout, error.stderr].filter(Boolean).join('\n')
     throw new Error(`Command failed: ${command} ${args.join(' ')}\n${details}`, { cause: error })
