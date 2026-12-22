@@ -16,7 +16,8 @@ allowBuilds:
   esbuild: false
 catalog:
   bumpp: ^12.3.0
-  semver: ^7.8.5
+  verkit: ^0.4.1
+  '@types/jsdom': ^21.1.7
   '@types/react': ^19.0.0
   '@types/react-dom': ^19.0.0
   react: ^19.0.0

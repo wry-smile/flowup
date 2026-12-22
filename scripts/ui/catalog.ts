@@ -2,7 +2,11 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve, relative, sep, dirname } from 'node:path'
 import ts from 'typescript'
 
-export function catalogFor(ui, framework, readSfc) {
+function createCatalog(
+  ui: string,
+  framework: 'solid' | 'vue' | 'react',
+  readSfc?: (text: string, filename: string) => string,
+) {
   const root = resolve(ui, 'src')
   const provided =
     framework === 'vue'
@@ -10,31 +14,31 @@ export function catalogFor(ui, framework, readSfc) {
       : framework === 'react'
         ? ['react', 'react-dom', 'node-red']
         : ['solid-js', '@solidjs/web', 'node-red']
-  const output = resolve(ui, 'registry.json')
   const names = readdirSync(root, { withFileTypes: true })
     .filter(entry => entry.isDirectory() && !['shared', 'browser', 'core'].includes(entry.name))
     .map(entry => entry.name)
     .sort()
 
-  function describe(name) {
+  function describe(name: string) {
     const directory = resolve(root, name)
-    const files = readdirSync(directory, { recursive: true })
+    const files = readdirSync(directory, { recursive: true, encoding: 'utf8' })
       .map(path => path.split(sep).join('/'))
       .filter(path => /\.(?:tsx?|vue)$/.test(path))
       .sort()
-    const components = new Set()
-    const dependencies = new Set()
-    const exports = []
-    const shared = new Set()
-    const core = new Set()
-    const browser = new Set()
+    const components = new Set<string>()
+    const dependencies = new Set<string>()
+    const exports: string[] = []
+    const shared = new Set<string>()
+    const core = new Set<string>()
+    const browser = new Set<string>()
     for (const path of files) {
       scan(path)
     }
-    function scan(path) {
+    function scan(path: string) {
       const file = resolve(directory, path)
       const text = readFileSync(file, 'utf8')
-      const code = path.endsWith('.vue') ? readSfc(text, file) : text
+      if (path.endsWith('.vue') && !readSfc) throw new Error('Missing Vue parser')
+      const code = path.endsWith('.vue') && readSfc ? readSfc(text, file) : text
       const source = ts.createSourceFile(
         file,
         code,
@@ -54,7 +58,8 @@ export function catalogFor(ui, framework, readSfc) {
           for (const item of statement.exportClause.elements)
             if (!item.isTypeOnly) exports.push(item.name.text)
         }
-        const id = statement.moduleSpecifier?.text
+        if (!statement.moduleSpecifier || !ts.isStringLiteral(statement.moduleSpecifier)) continue
+        const id = statement.moduleSpecifier.text
         if (!id) continue
         if (!id.startsWith('.')) {
           if (!provided.includes(id)) dependencies.add(id)
@@ -98,6 +103,13 @@ export function catalogFor(ui, framework, readSfc) {
     themeSource: 'packages/ui-browser/src/theme.css',
     components: Object.fromEntries(names.map(name => [name, describe(name)])),
   }
+  return catalog
+}
+export type Catalog = ReturnType<typeof createCatalog>
+export function catalogFor(...args: Parameters<typeof createCatalog>) {
+  const [ui, framework] = args
+  const output = resolve(ui, 'registry.json')
+  const catalog = createCatalog(...args)
   const json = JSON.stringify(catalog, null, 2) + '\n'
   if (process.argv.includes('--check')) {
     if (readFileSync(output, 'utf8') !== json)

@@ -11,8 +11,8 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "catalog": "node catalog.mjs",
-    "test": "node --test test/*.test.mjs"
+    "catalog": "tsx catalog.ts",
+    "test": "tsx --test test/*.test.ts"
   },
   "peerDependencies": {
     "@solidjs/web": "catalog:",
@@ -22,6 +22,8 @@
     "@floating-ui/dom": "catalog:"
   },
   "devDependencies": {
+    "@types/jsdom": "catalog:",
+    "tsx": "catalog:",
     "@solidjs/vite-plugin": "catalog:",
     "@solidjs/web": "catalog:",
     "@types/node-red": "catalog:",

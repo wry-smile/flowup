@@ -1,3 +1,4 @@
+import type { Server } from 'node:http'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
@@ -52,7 +53,7 @@ try {
     })
     for (const pluginName of config.plugins) {
       assert.ok(
-        pluginList.some(plugin => plugin.name === pluginName),
+        pluginList.some((plugin: { name: string; module: string }) => plugin.name === pluginName),
         `Plugin not loaded: ${pluginName}`,
       )
     }
@@ -98,28 +99,28 @@ async function loadNodeRed() {
   }
 }
 
-function createUrl(server, pathname) {
+function createUrl(server: Server, pathname: string) {
   const address = server.address()
   assert.ok(address && typeof address === 'object')
   return `http://127.0.0.1:${address.port}${pathname}`
 }
 
-async function fetchJson(url, options) {
+async function fetchJson(url: string, options?: RequestInit) {
   const response = await fetch(url, options)
   assert.equal(response.status, 200, `${url} returned ${response.status}`)
-  return response.json()
+  return response.json() as Promise<{ name: string; module: string }[]>
 }
 
-async function listen(server) {
-  await new Promise((resolveListen, reject) => {
+async function listen(server: Server) {
+  await new Promise<void>((resolveListen, reject) => {
     server.once('error', reject)
     server.listen(0, '127.0.0.1', resolveListen)
   })
 }
 
-async function closeServer(server) {
+async function closeServer(server: Server) {
   if (!server.listening) return
-  await new Promise((resolveClose, reject) => {
+  await new Promise<void>((resolveClose, reject) => {
     server.close(error => (error ? reject(error) : resolveClose()))
   })
 }

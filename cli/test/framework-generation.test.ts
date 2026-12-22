@@ -7,26 +7,26 @@ import { tsImport } from 'tsx/esm/api'
 import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { transformWithOxc } from 'vite'
-import { createTemporaryRoot } from './helpers/fixtures.mjs'
+import { createTemporaryRoot } from './helpers/fixtures'
 
 const execFileAsync = promisify(execFile)
 const cli = resolve(import.meta.dirname, '../dist/bin/flowup.js')
 
-function importGenerated(...parts) {
+function importGenerated(...parts: string[]) {
   return tsImport(pathToFileURL(join(...parts)).href, import.meta.url)
 }
 
-async function gen(cwd, ...args) {
+async function gen(cwd: string, ...args: string[]) {
   return execFileAsync(process.execPath, [cli, 'gen', ...args], { cwd })
 }
 
-async function linkFlowup(dir) {
+async function linkFlowup(dir: string) {
   const scope = join(dir, 'node_modules/@wry-smile')
   await mkdir(scope, { recursive: true })
   await symlink(resolve(import.meta.dirname, '..'), join(scope, 'flowup'), 'junction')
 }
 
-async function checkX18n(dir, name, label) {
+async function checkX18n(dir: string, name: string, label: string) {
   const { default: config } = await importGenerated(dir, 'x18n.config.ts')
   assert.equal(config.sourceLocale, 'en-US')
   assert.equal(config.usage.calls[0].callee, '$t')
@@ -37,13 +37,19 @@ async function checkX18n(dir, name, label) {
   assert.deepEqual(transform.toStored(['label', 'name']), [name, 'label', 'name'])
 }
 
-async function checkNodeConstants(dir, client, scope, root, name) {
+async function checkNodeConstants(
+  dir: string,
+  client: string,
+  scope: string,
+  root: string,
+  name: string,
+) {
   const constants = await importGenerated(dir, 'constant/index.ts')
   assert.equal(constants.NODE_SCOPE, scope)
   assert.equal(constants.NODE_I18N_ROOT, root)
   assert.equal(constants.NODE_NAME, name)
   assert.equal(
-    constants.NODE_PALETTE_LABEL(key => 'translated:' + key),
+    constants.NODE_PALETTE_LABEL((key: string) => 'translated:' + key),
     'translated:title',
   )
   assert.ok(client.includes('paletteLabel: () => NODE_PALETTE_LABEL($t)'))

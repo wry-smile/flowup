@@ -1,11 +1,15 @@
+import type { Catalog } from './catalog'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import ts from 'typescript'
 
-export function testCatalog(ui, bundle) {
-  const catalog = JSON.parse(readFileSync(resolve(ui, 'registry.json'), 'utf8'))
+export function testCatalog(
+  ui: string,
+  bundle?: (roots: string[], theme: string) => Promise<void>,
+) {
+  const catalog: Catalog = JSON.parse(readFileSync(resolve(ui, 'registry.json'), 'utf8'))
 
   test('each catalog entry compiles using only its own declared source closure', async t => {
     const tmp = mkdtempSync(resolve(ui, '.catalog-test-'))
@@ -14,12 +18,12 @@ export function testCatalog(ui, bundle) {
     for (const name of Object.keys(catalog.components)) {
       const visited = new Set()
       const dest = resolve(tmp, name)
-      function copy(source, path) {
+      function copy(source: string, path: string) {
         const target = resolve(dest, path)
         mkdirSync(dirname(target), { recursive: true })
         copyFileSync(source, target)
       }
-      function visit(key) {
+      function visit(key: string) {
         if (visited.has(key)) return
         visited.add(key)
         const entry = catalog.components[key]

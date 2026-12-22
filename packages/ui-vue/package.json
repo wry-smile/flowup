@@ -12,13 +12,14 @@
     "**/*.css"
   ],
   "scripts": {
-    "catalog": "node catalog.mjs",
+    "catalog": "tsx catalog.ts",
     "typecheck": "vue-tsc --noEmit"
   },
   "peerDependencies": {
     "vue": "^3.5.0"
   },
   "devDependencies": {
+    "tsx": "catalog:",
     "@types/node-red": "catalog:",
     "typescript": "catalog:",
     "vue": "catalog:",

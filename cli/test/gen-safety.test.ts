@@ -4,7 +4,7 @@ import { basename, dirname, join } from 'node:path'
 import process from 'node:process'
 import test from 'node:test'
 import { runGenerator } from '../dist/internal.js'
-import { createTemporaryRoot } from './helpers/fixtures.mjs'
+import { createTemporaryRoot } from './helpers/fixtures'
 
 test('generator rejects invalid and escaping names before writing files', async t => {
   const rootDir = await createTemporaryRoot(t, 'flowup-gen-name-')

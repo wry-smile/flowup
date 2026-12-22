@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { releaseChannel } from './channel.mjs'
+import { releaseChannel } from './channel'
 
 test('only a matching stable tag updates latest', () => {
   assert.equal(releaseChannel('3.0.0', 'v3.0.0'), 'latest')

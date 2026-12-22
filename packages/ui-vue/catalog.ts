@@ -1,5 +1,5 @@
 import { parse } from 'vue/compiler-sfc'
-import { catalogFor } from '../../scripts/ui/catalog.mjs'
+import { catalogFor } from '../../scripts/ui/catalog'
 
 catalogFor(import.meta.dirname, 'vue', (text, filename) => {
   const { descriptor, errors } = parse(text, { filename })

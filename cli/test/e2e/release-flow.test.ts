@@ -1,3 +1,12 @@
+type Manifest = {
+  name: string
+  version: string
+  bin: { flowup: string }
+  exports: Record<string, { types: string; import: string }>
+  dependencies: Record<string, string>
+  peerDependencies: Record<string, string>
+}
+type Pack = { files: { path: string }[]; version: string; filename: string; tarball: string }
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -7,12 +16,12 @@ import process from 'node:process'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { createTemporaryRoot, writeJson } from '../helpers/fixtures.mjs'
+import { createTemporaryRoot, writeJson } from '../helpers/fixtures'
 
 const execFileAsync = promisify(execFile)
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const cliDir = join(repositoryRoot, 'cli')
-const probeScript = join(repositoryRoot, 'cli/test/helpers/node-red-probe.mjs')
+const probeScript = join(repositoryRoot, 'cli/test/helpers/node-red-probe.ts')
 // execFile cannot launch Windows .cmd shims directly.
 const windows = process.platform === 'win32'
 const npmCommand = windows
@@ -54,7 +63,7 @@ test(
     await run(npmCommand, installArguments(cliPack.tarball), { cwd: consumerDir })
 
     const installed = join(consumerDir, 'node_modules/@wry-smile/flowup')
-    const manifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'))
+    const manifest: Manifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'))
     assert.equal(manifest.version, cliPack.version)
     for (const entry of Object.values(manifest.exports)) {
       for (const path of [entry.types, entry.import])
@@ -226,7 +235,7 @@ test(
   },
 )
 
-async function packPackage(packageDir, packDir) {
+async function packPackage(packageDir: string, packDir: string): Promise<Pack> {
   await mkdir(packDir, { recursive: true })
   const { stdout } = await run(pnpmCommand, ['pack', '--json', '--pack-destination', packDir], {
     cwd: packageDir,
@@ -244,13 +253,13 @@ async function packPackage(packageDir, packDir) {
   }
 }
 
-function assertTarballFiles(packResult, requiredPaths) {
+function assertTarballFiles(packResult: Pack, requiredPaths: string[]) {
   const paths = new Set(packResult.files.map(file => file.path))
   for (const requiredPath of requiredPaths)
     assert.ok(paths.has(requiredPath), `Missing ${requiredPath} in ${packResult.filename}`)
 }
 
-async function assertGeneratedMetadata(packageDir, expectedKeyword) {
+async function assertGeneratedMetadata(packageDir: string, expectedKeyword: string) {
   const packageJson = JSON.parse(await readFile(join(packageDir, 'package.json'), 'utf8'))
   assert.equal(packageJson.license, 'MIT')
   assert.ok(packageJson.description)
@@ -259,7 +268,7 @@ async function assertGeneratedMetadata(packageDir, expectedKeyword) {
   assert.match(await readFile(join(packageDir, 'LICENSE'), 'utf8'), /MIT License/)
 }
 
-async function installNodeRedPackages(userDir, tarballs) {
+async function installNodeRedPackages(userDir: string, tarballs: string[]) {
   await mkdir(userDir, { recursive: true })
   await writeJson(join(userDir, 'package.json'), {
     name: `flowup-e2e-${userDir.endsWith('single') ? 'single' : 'modules'}`,
@@ -269,7 +278,7 @@ async function installNodeRedPackages(userDir, tarballs) {
   await run(npmCommand, installArguments(...tarballs), { cwd: userDir })
 }
 
-function installArguments(...packages) {
+function installArguments(...packages: string[]) {
   return [
     'install',
     '--prefer-offline',
@@ -282,17 +291,21 @@ function installArguments(...packages) {
   ]
 }
 
-async function runNodeRedProbe(rootDir, fileName, config) {
+async function runNodeRedProbe(rootDir: string, fileName: string, config: unknown) {
   const configPath = join(rootDir, fileName)
   await writeJson(configPath, config)
-  const { stdout } = await run(process.execPath, [probeScript, configPath], {
-    cwd: repositoryRoot,
-  })
+  const { stdout } = await run(
+    process.execPath,
+    ['--import', import.meta.resolve('tsx'), probeScript, configPath],
+    {
+      cwd: repositoryRoot,
+    },
+  )
   const result = JSON.parse(stdout.trim())
   assert.ok(result.nodeRedVersion)
 }
 
-async function run(command, args, options) {
+async function run(command: string, args: string[], options: { cwd: string }) {
   try {
     const script = windows && /\.[cm]?js$/i.test(command)
     return await execFileAsync(
@@ -311,7 +324,14 @@ async function run(command, args, options) {
       },
     )
   } catch (error) {
-    const details = [error.message, error.stdout, error.stderr].filter(Boolean).join('\n')
+    if (!(error instanceof Error)) throw error
+    const details = [
+      error.message,
+      'stdout' in error && error.stdout,
+      'stderr' in error && error.stderr,
+    ]
+      .filter(Boolean)
+      .join('\n')
     throw new Error(`Command failed: ${command} ${args.join(' ')}\n${details}`, { cause: error })
   }
 }

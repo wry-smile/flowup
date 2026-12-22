@@ -13,8 +13,8 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "catalog": "node catalog.mjs",
-    "test": "node --import tsx --test test/*.test.mjs"
+    "catalog": "tsx catalog.ts",
+    "test": "tsx --test test/*.test.ts"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -24,6 +24,7 @@
     "@floating-ui/dom": "catalog:"
   },
   "devDependencies": {
+    "@types/jsdom": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "react": "catalog:",

@@ -33,6 +33,7 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - id: version
         name: Verify merged release branch and CLI version
         env:
@@ -40,10 +41,9 @@ jobs:
         run: |
           git merge-base --is-ancestor HEAD origin/main
           tag=${RELEASE_BRANCH#release/}
-          channel=$(node scripts/release/channel.mjs "$tag")
+          channel=$(pnpm exec tsx scripts/release/channel.ts "$tag")
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "channel=$channel" >> "$GITHUB_OUTPUT"
-      - run: pnpm install --frozen-lockfile
       - run: pnpm check
         env:
           FLOWUP_REQUIRE_NODE_RED_INTEGRATION: '1'
