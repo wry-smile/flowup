@@ -63,7 +63,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           version=$(node -p "require('./cli/package.json').version")
-          channel=$(node scripts/release/channel.mjs "v$version")
+          tag="v$version"
+          if [[ "$GITHUB_HEAD_REF" == release/v* ]]; then tag=${GITHUB_HEAD_REF#release/}; fi
+          channel=$(node scripts/release/channel.mjs "$tag")
           npm publish "$RUNNER_TEMP/flowup.tgz" --dry-run --access public --tag "$channel" --ignore-scripts
 
   node-red-compatibility:

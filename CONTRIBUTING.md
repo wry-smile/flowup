@@ -30,10 +30,21 @@ Add a regression test for a bug fix when possible. Update the CLI guide and affe
 
 ## Release the CLI
 
-1. Configure npm trusted publishing for `@wry-smile/flowup` with GitHub owner `wry-smile`, repository `flowup`, workflow `release.yml` and environment `npm`. Restrict the GitHub environment to release tags and enable reviewer approval where available. See [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/).
-2. Prepare a PR updating `cli/package.json`, the Flowup catalog range in `pnpm-workspace.yaml` and `CHANGELOG.md`. Use `X.Y.Z-rc.N` for candidates or `X.Y.Z` for stable releases. Update quick-start commands to use the stable channel for the final release.
-3. After checks pass and the PR merges, tag the reviewed commit on `main` with `v` followed by the exact CLI version. Push only that tag. Merging alone does not publish.
-4. The release workflow runs the suite and publishes the tested pnpm archive via npm OIDC. Candidates use `next` and GitHub prereleases. Stable versions use `latest`. Verify the npm dist-tags and GitHub release before announcing.
+From a clean, up-to-date `main`, run:
+
+```sh
+pnpm release
+```
+
+Choose the version in bumpp and confirm the release PR. For the first unpublished `3.0.0-rc.0`, select **as-is**. This finalizes its pending changelog entry. While on an RC, choose **next** for another RC or **custom** for an exact stable version. An explicit argument such as `pnpm release 3.0.0` skips interactive confirmation and pushes the release branch immediately.
+
+The command updates the CLI version, workspace catalog and changelog on `release/v<version>`, pushes that branch and returns to `main`. Install and authenticate GitHub CLI (`gh auth login`) for automatic PR creation. Without it, follow the comparison link printed by bumpp. Review the changelog and wait for Stability before merging.
+
+Only a merged release PR from this repository into `main` can start publication. The Release workflow verifies the branch version against the CLI manifest, runs the full suite and tags the tested merge commit. It publishes the verified archive to npm and creates a GitHub release. Candidates use `next` and GitHub prereleases. Stable versions use `latest`. Ordinary PRs and manually pushed tags do not publish.
+
+### One-time configuration
+
+Configure npm trusted publishing for `@wry-smile/flowup` with GitHub owner `wry-smile`, repository `flowup`, workflow `release.yml` and environment `npm`. Allow deployments from `main` in that GitHub environment and enable reviewer approval where available. Allow GitHub Actions to create release tags. See [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/).
 
 To rehearse locally, use an absolute output path outside the checkout. Never pack the source directory with npm because it preserves workspace catalog references.
 
