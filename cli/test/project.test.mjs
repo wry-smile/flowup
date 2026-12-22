@@ -159,7 +159,7 @@ test('selective build preserves siblings, skips broken inputs and rolls back fai
 
 test('inspect resolves the nearest config without creating output', async t => {
   const root = await createTemporaryRoot(t)
-  const cwd = join(root, 'sub')
+  const cwd = join(await realpath(root), 'sub')
   await createBuildFixture({ rootDir: cwd })
   await writeFile(join(root, 'flowup.config.ts'), "throw Error('wrong config')")
   await configure(cwd, { entries: { sensor, panel: { ...sensor, type: 'plugin' } } })
@@ -170,7 +170,7 @@ test('inspect resolves the nearest config without creating output', async t => {
   assert.equal(report.entries.length, 1)
   assert.equal(report.entries[0].nodeRedName, 'panel')
   assert.equal(report.entries[0].type, 'plugin')
-  assert.equal(report.entries[0].output.editor, join(await realpath(cwd), 'dist/panel/panel.html'))
+  assert.equal(report.entries[0].output.editor, join(cwd, 'dist/panel/panel.html'))
   assert.equal(existsSync(join(cwd, 'dist')), false)
   assert.equal(existsSync(join(cwd, '.flowup')), false)
 })

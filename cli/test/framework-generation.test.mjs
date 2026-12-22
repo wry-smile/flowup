@@ -4,12 +4,17 @@ import { mkdir, readFile, symlink } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
 import { tsImport } from 'tsx/esm/api'
+import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { transformWithOxc } from 'vite'
 import { createTemporaryRoot } from './helpers/fixtures.mjs'
 
 const execFileAsync = promisify(execFile)
 const cli = resolve(import.meta.dirname, '../dist/bin/flowup.js')
+
+function importGenerated(...parts) {
+  return tsImport(pathToFileURL(join(...parts)).href, import.meta.url)
+}
 
 async function gen(cwd, ...args) {
   return execFileAsync(process.execPath, [cli, 'gen', ...args], { cwd })
@@ -22,7 +27,7 @@ async function linkFlowup(dir) {
 }
 
 async function checkX18n(dir, name, label) {
-  const { default: config } = await tsImport(join(dir, 'x18n.config.ts'), import.meta.url)
+  const { default: config } = await importGenerated(dir, 'x18n.config.ts')
   assert.equal(config.sourceLocale, 'en-US')
   assert.equal(config.usage.calls[0].callee, '$t')
   const file = config.resources[0].pattern.replace('{locale}', 'zh-CN')
@@ -33,7 +38,7 @@ async function checkX18n(dir, name, label) {
 }
 
 async function checkNodeConstants(dir, client, scope, root, name) {
-  const constants = await tsImport(join(dir, 'constant/index.ts'), import.meta.url)
+  const constants = await importGenerated(dir, 'constant/index.ts')
   assert.equal(constants.NODE_SCOPE, scope)
   assert.equal(constants.NODE_I18N_ROOT, root)
   assert.equal(constants.NODE_NAME, name)
@@ -43,7 +48,7 @@ async function checkNodeConstants(dir, client, scope, root, name) {
   )
   assert.ok(client.includes('paletteLabel: () => NODE_PALETTE_LABEL($t)'))
   assert.ok(client.includes('return this.name || NODE_PALETTE_LABEL($t)'))
-  const { default: config } = await tsImport(join(dir, 'x18n.config.ts'), import.meta.url)
+  const { default: config } = await importGenerated(dir, 'x18n.config.ts')
   for (const locale of ['en-US', 'zh-CN']) {
     const file = config.resources[0].pattern.replace('{locale}', locale)
     const messages = JSON.parse(await readFile(join(dir, file), 'utf8'))
@@ -200,12 +205,12 @@ test('mixed multi-entry package keeps config explicit and gives setup instructio
     assert.match(client, /import ['"]virtual:uno\.css['"]/)
     if (path !== 'entries/vue-node')
       assert.match(await readFile(join(dir, path, 'tsconfig.json'), 'utf8'), /jsxImportSource/)
-    const { default: config } = await tsImport(join(dir, path, 'x18n.config.ts'), import.meta.url)
+    const { default: config } = await importGenerated(dir, path, 'x18n.config.ts')
     const root = path.split('/')[1]
     if (path.endsWith('node')) {
       await checkNodeConstants(join(dir, path), client, 'mixed-frameworks', root, root)
     } else {
-      const constants = await tsImport(join(dir, path, 'constant/index.ts'), import.meta.url)
+      const constants = await importGenerated(dir, path, 'constant/index.ts')
       assert.equal(constants.PLUGIN_SCOPE, 'mixed-frameworks')
       assert.equal(constants.PLUGIN_NAME, root)
       assert.equal(constants.PLUGIN_I18N_ROOT, root)
