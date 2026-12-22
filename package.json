@@ -6,10 +6,11 @@
   "packageManager": "pnpm@12.5.1",
   "license": "MIT",
   "scripts": {
+    "release": "node scripts/release/prepare.mjs",
     "build": "pnpm -F @wry-smile/flowup build",
     "test:ui-parity": "node --test scripts/ui/parity.test.mjs",
     "test:ui-core": "tsc -p packages/ui-core && node --import tsx --test packages/ui-core/test/*.test.ts",
-    "check": "node --test scripts/release/channel.test.mjs && pnpm test:ui-core && pnpm test:ui-parity && node packages/ui-solid/catalog.mjs --check && node packages/ui-react/catalog.mjs --check && node packages/ui-vue/catalog.mjs --check && pnpm --filter @flowup-internal/ui-solid --filter @flowup-internal/ui-react test && pnpm lint && pnpm build && pnpm typecheck && pnpm test:unit && pnpm test:integration && pnpm check:examples && pnpm test:e2e",
+    "check": "node --test scripts/release/*.test.mjs && pnpm test:ui-core && pnpm test:ui-parity && node packages/ui-solid/catalog.mjs --check && node packages/ui-react/catalog.mjs --check && node packages/ui-vue/catalog.mjs --check && pnpm --filter @flowup-internal/ui-solid --filter @flowup-internal/ui-react test && pnpm lint && pnpm build && pnpm typecheck && pnpm test:unit && pnpm test:integration && pnpm check:examples && pnpm test:e2e",
     "check:examples": "tsx scripts/check-examples/index.ts",
     "showcase:vue": "pnpm --filter framework-gallery showcase:vue",
     "showcase:react": "pnpm --filter framework-gallery showcase:react",
@@ -30,9 +31,11 @@
     "@types/node-red": "catalog:",
     "@wry-smile/flowup": "catalog:",
     "@wry-smile/utils": "catalog:",
+    "bumpp": "catalog:",
     "node-red": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
+    "semver": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:"
   }
