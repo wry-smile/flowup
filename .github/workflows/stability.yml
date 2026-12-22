@@ -58,6 +58,13 @@ jobs:
       - run: pnpm check
         env:
           FLOWUP_REQUIRE_NODE_RED_INTEGRATION: '1'
+          FLOWUP_VERIFIED_TARBALL: ${{ runner.temp }}/flowup.tgz
+      - name: Rehearse release with the tested CLI archive
+        if: runner.os == 'Linux'
+        run: |
+          version=$(node -p "require('./cli/package.json').version")
+          channel=$(node scripts/release/channel.mjs "v$version")
+          npm publish "$RUNNER_TEMP/flowup.tgz" --dry-run --access public --tag "$channel" --ignore-scripts
 
   node-red-compatibility:
     name: Node-RED ${{ matrix.node_red }} / Node.js ${{ matrix.node }}

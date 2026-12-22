@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { appendFile, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import test from 'node:test'
@@ -219,6 +219,10 @@ test(
         { path: '/resources/e2e-node/e2e.txt', includes: 'e2e-node-resource' },
       ],
     })
+
+    // Release the exact archive that passed the consumer and Node-RED checks.
+    if (process.env.FLOWUP_VERIFIED_TARBALL)
+      await copyFile(cliPack.tarball, process.env.FLOWUP_VERIFIED_TARBALL)
   },
 )
 

@@ -32,9 +32,8 @@ catalog:
   '@unocss/core': ^66.14.0
   '@unocss/preset-wind4': ^66.14.0
   '@vitejs/plugin-vue': ^6.1.1
-  '@wry-smile/flowup': ^2.0.0
+  '@wry-smile/flowup': ^3.0.0-rc.0
   '@wry-smile/utils': ^1.1.3
-  bumpp: ^12.3.0
   chokidar: ^6.0.1
   commander: ^15.1.0
   find-up: ^8.0.0

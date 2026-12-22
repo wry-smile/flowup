@@ -5,6 +5,21 @@ It requires Node.js `>=22.12.0`.
 
 Solid projects use Solid 2, `@solidjs/web` for rendering and JSX types, and `@solidjs/vite-plugin` for compilation. Set `jsxImportSource` to `@solidjs/web` in Solid TSX projects.
 
+## Quick start
+
+For Flowup 3 release candidates, use the `next` tag after publication. Run these commands outside the Flowup repository.
+
+```sh
+pnpm dlx @wry-smile/flowup@next gen --type node --name hello-flow --framework vue --locales en-US --unocss --non-interactive
+cd hello-flow
+pnpm install
+pnpm dev
+```
+
+Open the preview URL printed by the CLI. Find the node under **function**, drag it onto the canvas and double-click it. Edit `client/App.vue` to customize the form and `runtime/index.ts` to change message handling. Use `--framework solid` for a TSX editor in `client/App.tsx`. React is currently a gallery example only.
+
+Stop the preview and run `pnpm build`. To try the module in an existing Node-RED installation, run `npm install /absolute/path/to/hello-flow/dist` from its user directory, then restart Node-RED. For a plugin, use `--type plugin` with a different package name.
+
 ## Commands
 
 ### `flowup gen`

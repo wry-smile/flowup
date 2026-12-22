@@ -1,7 +1,7 @@
 {
   "name": "@wry-smile/flowup",
   "type": "module",
-  "version": "2.0.0",
+  "version": "3.0.0-rc.0",
   "description": "CLI for scaffolding and building Node-RED nodes and plugins with Vite",
   "author": "@wry-smile",
   "publishConfig": {
@@ -62,7 +62,6 @@
   "scripts": {
     "build": "tsdown",
     "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm test:unit && pnpm test:integration && pnpm test:e2e",
-    "release": "pnpm build && bumpp",
     "lint": "oxlint --config ../oxlint.config.ts --deny-warnings . && oxfmt --check .",
     "test": "pnpm build && pnpm test:unit && pnpm test:integration",
     "test:e2e": "node --test test/e2e/*.test.mjs",
@@ -99,7 +98,6 @@
     "vite": "catalog:"
   },
   "devDependencies": {
-    "bumpp": "catalog:",
     "solid-js": "catalog:",
     "@solidjs/web": "catalog:",
     "tsdown": "catalog:",
