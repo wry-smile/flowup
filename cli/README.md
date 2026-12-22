@@ -231,8 +231,8 @@ export default defineConfig({
   package: { mode: 'collection' },
   clientAssets: 'external',
   entries: {
-    'sensor': { type: 'node' },
-    'dashboard': { type: 'plugin' },
+    sensor: { type: 'node' },
+    dashboard: { type: 'plugin' },
   },
 })
 ```
