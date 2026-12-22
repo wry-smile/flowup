@@ -11,7 +11,7 @@ import {
   createTemporaryRoot,
   snapshotDirectory,
   writeJson,
-} from './helpers/fixtures.mjs'
+} from './helpers/fixtures'
 
 test('build failures leave the previous dist byte-for-byte unchanged', async t => {
   const scenarios = [
@@ -120,7 +120,7 @@ test('build skips symlinked static asset trees', async t => {
       process.platform === 'win32' ? 'junction' : 'dir',
     )
   } catch (error) {
-    if (error?.code === 'EPERM') {
+    if (error instanceof Error && 'code' in error && error.code === 'EPERM') {
       t.skip('The current environment does not permit creating symlinks')
       return
     }

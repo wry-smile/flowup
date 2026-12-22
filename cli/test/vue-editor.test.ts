@@ -1,34 +1,34 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-// Vue's DOM renderer needs a container and a comment anchor for a null render.
-globalThis.document = { createElement: () => ({}), createComment: () => ({}) }
-globalThis.window = {}
-globalThis.SVGElement = function ElementStub() {}
-globalThis.Element = function ElementStub() {}
+import { JSDOM } from 'jsdom'
+import type { EditorSession, ValidationRules } from '../dist/client/vue.js'
+const { window } = new JSDOM()
+Object.assign(globalThis, {
+  window,
+  document: window.document,
+  SVGElement: window.SVGElement,
+  Element: window.Element,
+})
 const { onUnmounted, computed } = await import('vue')
 const { defineData, defineEditor, createFields } = await import('../dist/client/vue.js')
 
 test('Vue drafts support v-model, ref writes and non-blocking cross-field hints', () => {
   const data = defineData({ min: 1, max: 3, enabled: true })
-  const rules = {
+  type Values = typeof data.defaults
+  const rules: ValidationRules<Values> = {
     max: { validate: (value, values) => (value < values.min ? 'Below minimum' : undefined) },
   }
-  const drafts = [],
-    sessions = []
+  const drafts: {
+      draft: ReturnType<typeof data.useData>
+      error: { readonly value: string | undefined }
+    }[] = [],
+    sessions: EditorSession<Values>[] = []
   let disposed = 0
   const editor = defineEditor({
     data,
     rules,
-    target: () => ({
-      nodeType: 1,
-      insertBefore(child) {
-        child.parentNode = this
-      },
-      removeChild(child) {
-        child.parentNode = null
-      },
-    }),
+    target: () => document.createElement('div'),
     prepare(session) {
       sessions.push(session)
     },
@@ -52,7 +52,7 @@ test('Vue drafts support v-model, ref writes and non-blocking cross-field hints'
   assert.equal(drafts[0].error.value, 'Below minimum')
   editor.oneditsave.call(a)
   assert.deepEqual(a, { min: 5, max: 3, enabled: false })
-  assert.equal(editor.defaults.max.validate.call(a, a.max), false)
+  assert.equal(editor.defaults.max.validate!.call(a, a.max), false)
   editor.oneditprepare.call(b)
   assert.equal(drafts[1].draft.state.min, 1)
   drafts[1].draft.state.min = 10

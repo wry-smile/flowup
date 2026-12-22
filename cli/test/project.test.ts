@@ -11,11 +11,11 @@ import {
   createTemporaryRoot,
   writeJson,
   snapshotDirectory,
-} from './helpers/fixtures.mjs'
+} from './helpers/fixtures'
 
 const exec = promisify(execFile)
 const cli = resolve(import.meta.dirname, '../dist/bin/flowup.js')
-async function configure(cwd, options) {
+async function configure(cwd: string, options: object) {
   await writeFile(
     join(cwd, 'flowup.config.mjs'),
     'export default ' + JSON.stringify({ scope: 'demo', ...options }),
@@ -35,7 +35,7 @@ test('new workspace projects keep one module stable when adding a plugin', async
     join(cwd, 'node_modules'),
     'dir',
   )
-  async function add(type, name) {
+  async function add(type: string, name: string) {
     await exec(
       process.execPath,
       [

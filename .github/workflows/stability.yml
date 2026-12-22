@@ -65,7 +65,7 @@ jobs:
           version=$(node -p "require('./cli/package.json').version")
           tag="v$version"
           if [[ "$GITHUB_HEAD_REF" == release/v* ]]; then tag=${GITHUB_HEAD_REF#release/}; fi
-          channel=$(node scripts/release/channel.mjs "$tag")
+          channel=$(pnpm exec tsx scripts/release/channel.ts "$tag")
           npm publish "$RUNNER_TEMP/flowup.tgz" --dry-run --access public --tag "$channel" --ignore-scripts
 
   node-red-compatibility:
@@ -89,7 +89,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @wry-smile/flowup build
       - run: npm install --prefix .node-red-test --no-package-lock --no-save node-red@${{ matrix.node_red }}
-      - run: node --test cli/test/node-red-integration.test.mjs
+      - run: pnpm exec tsx --test cli/test/node-red-integration.test.ts
         env:
           FLOWUP_NODE_RED_MODULE: ${{ github.workspace }}/.node-red-test/node_modules/node-red
           FLOWUP_REQUIRE_NODE_RED_INTEGRATION: '1'

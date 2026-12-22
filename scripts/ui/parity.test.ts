@@ -1,17 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
-import { createRequire } from 'node:module'
-import { pathToFileURL } from 'node:url'
+import { JSDOM } from 'jsdom'
+import { build } from 'vite'
+import solid from '@solidjs/vite-plugin'
 
 const adapters = resolve(import.meta.dirname, '../../packages')
-const requireSolid = createRequire(resolve(adapters, 'ui-solid/package.json'))
-const { JSDOM } = requireSolid('jsdom')
-const { build } = await import(pathToFileURL(requireSolid.resolve('vite')))
-const { default: solid } = await import(pathToFileURL(requireSolid.resolve('@solidjs/vite-plugin')))
 
 // Compile each adapter with its own JSX runtime and compare the actual controls in isolated DOMs.
-async function renderer(framework) {
+async function renderer(framework: 'solid' | 'vue' | 'react') {
   const root = resolve(adapters, 'ui-' + framework)
   const entry = resolve(root, 'test/render-controls.ts')
   const source =
@@ -29,7 +26,7 @@ async function renderer(framework) {
  flushSync(()=>app.render(createElement(controls[name],props)))
  return ()=>app.unmount()
  }`
-  const [bundle] = await build({
+  const result = await build({
     root,
     configFile: false,
     logLevel: 'error',
@@ -54,6 +51,8 @@ async function renderer(framework) {
     ],
     build: { write: false, lib: { entry, name: 'Fixture', formats: ['iife'] } },
   })
+  assert.ok(Array.isArray(result))
+  const [bundle] = result
   const { window } = new JSDOM('<main data-flowup-scope="test"></main>', {
     runScripts: 'outside-only',
     pretendToBeVisual: true,
@@ -63,31 +62,40 @@ async function renderer(framework) {
     unobserve() {}
     disconnect() {}
   }
-  window.RED = {
-    editor: { createEditor: ({ value }) => ({ on() {}, getValue: () => value, destroy() {} }) },
-  }
+  Object.assign(window, {
+    RED: {
+      editor: {
+        createEditor: ({ value }: { value: unknown }) => ({
+          on() {},
+          getValue: () => value,
+          destroy() {},
+        }),
+      },
+    },
+  })
   const { mount } = window.eval(
-    bundle.output.find(item => item.type === 'chunk').code + '\n;Fixture',
-  )
-  const main = window.document.querySelector('main')
+    bundle.output.find(item => item.type === 'chunk')!.code + '\n;Fixture',
+  ) as { mount(root: HTMLElement, name: string, props: Record<string, unknown>): () => void }
+  const doc: Document = window.document
+  const main = doc.querySelector('main')!
   return {
     close: () => window.close(),
-    async render(name, props, expanded = false) {
+    async render(name: string, props: Record<string, unknown>, expanded = false) {
       const dispose = mount(main, name, props)
       try {
         let target = main
         if (expanded || props.open) {
-          if (expanded) main.querySelector('[aria-haspopup]').click()
+          if (expanded) main.querySelector<HTMLElement>('[aria-haspopup]')!.click()
           await new Promise(resolve => setTimeout(resolve, 50))
-          target = window.document.querySelector('[data-fui-root]')
+          target = doc.querySelector<HTMLElement>('[data-fui-root]')!
           assert.ok(target)
         }
         return Array.from(target.querySelectorAll('*'), element => [
           element.localName,
           name === 'ComponentShowcase' && !element.childElementCount
             ? (element.localName === 'textarea' || element.localName === 'input'
-                ? element.value
-                : element.textContent
+                ? (element as HTMLInputElement).value
+                : (element.textContent ?? '')
               )
                 .trim()
                 .replace(/\s+/g, ' ')

@@ -1,3 +1,5 @@
+import { JSDOM } from 'jsdom'
+import type { Server } from 'node:http'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -11,7 +13,7 @@ import process from 'node:process'
 import test from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { runBuild } from '../dist/internal.js'
-import { createBuiltPackage, createTemporaryRoot, writeJson } from './helpers/fixtures.mjs'
+import { createBuiltPackage, createTemporaryRoot, writeJson } from './helpers/fixtures'
 
 test(
   'editor assets, independent module resources, locales, and icons load under a Node-RED admin prefix',
@@ -125,7 +127,7 @@ test(
     try {
       await listen(server)
     } catch (error) {
-      if (error?.code === 'EPERM') {
+      if (error instanceof Error && 'code' in error && error.code === 'EPERM') {
         if (process.env.FLOWUP_REQUIRE_NODE_RED_INTEGRATION) throw error
         t.skip('The current environment does not permit binding a local HTTP port')
         return
@@ -160,7 +162,7 @@ test(
     const nodeList = await fetchJson(`${baseUrl}/nodes`, {
       headers: { accept: 'application/json' },
     })
-    assert.ok(nodeList.some(node => node.module === 'node-a-package'))
+    assert.ok(nodeList.some((node: { module: string }) => node.module === 'node-a-package'))
 
     const editorConfig = await fetchText(`${baseUrl}/nodes/node-a-package/node-a`)
     assert.match(editorConfig, /data-flowup="node-a"/)
@@ -173,12 +175,13 @@ test(
     })
     assert.ok(
       pluginList.some(
-        plugin => plugin.module === '@flowup-test/plugin-a-package' && plugin.name === 'plugin-a',
+        (plugin: { name: string; module: string }) =>
+          plugin.module === '@flowup-test/plugin-a-package' && plugin.name === 'plugin-a',
       ),
     )
     assert.ok(
       pluginList.some(
-        plugin =>
+        (plugin: { name: string; module: string }) =>
           plugin.module === 'framework-gallery-gallery-plugin' && plugin.name === 'gallery-plugin',
       ),
     )
@@ -228,7 +231,7 @@ test(
       for (const [url, contentType] of [
         [scriptUrl, /javascript/],
         [styleUrl, /text\/css/],
-      ]) {
+      ] as const) {
         const response = await fetch(url)
         assert.equal(response.status, 200, url.href)
         assert.match(response.headers.get('content-type') ?? '', contentType)
@@ -265,26 +268,26 @@ async function loadNodeRed() {
   }
 }
 
-async function fetchText(url, options) {
+async function fetchText(url: string, options?: RequestInit) {
   const response = await fetch(url, options)
   assert.equal(response.status, 200, `${url} returned ${response.status}`)
   return response.text()
 }
 
-async function fetchJson(url, options) {
+async function fetchJson(url: string, options?: RequestInit) {
   return JSON.parse(await fetchText(url, options))
 }
 
-async function listen(server) {
-  await new Promise((resolveListen, reject) => {
+async function listen(server: Server) {
+  await new Promise<void>((resolveListen, reject) => {
     server.once('error', reject)
     server.listen(0, '127.0.0.1', resolveListen)
   })
 }
 
-async function closeServer(server) {
+async function closeServer(server: Server) {
   if (!server.listening) return
-  await new Promise((resolveClose, reject) => {
+  await new Promise<void>((resolveClose, reject) => {
     server.close(error => (error ? reject(error) : resolveClose()))
   })
 }
@@ -297,13 +300,20 @@ test(
     try {
       await listen(portProbe)
     } catch (error) {
-      if (error.code === 'EPERM' && !process.env.FLOWUP_REQUIRE_NODE_RED_INTEGRATION) {
+      if (
+        error instanceof Error &&
+        'code' in error &&
+        error.code === 'EPERM' &&
+        !process.env.FLOWUP_REQUIRE_NODE_RED_INTEGRATION
+      ) {
         t.skip('Local ports unavailable')
         return
       }
       throw error
     }
-    const port = portProbe.address().port
+    const address = portProbe.address()
+    assert.ok(address && typeof address === 'object')
+    const port = address.port
     await closeServer(portProbe)
     const root = await createTemporaryRoot(t)
     await symlink(
@@ -326,7 +336,7 @@ test(
           nodeRed: { port, host: '127.0.0.1', safe: true },
         }),
     )
-    const file = (name, path) => join(root, 'entries', name, path)
+    const file = (name: string, path: string) => join(root, 'entries', name, path)
     for (const name of Object.keys(entries)) {
       await mkdir(file(name, 'client'), { recursive: true })
       await mkdir(file(name, 'runtime'))
@@ -355,7 +365,7 @@ test(
       log += data
     })
     try {
-      async function waitFor(text) {
+      async function waitFor(text: string) {
         for (let i = 0; i < 150; i++) {
           if (log.includes(text)) return
           if (child.exitCode !== null) break
@@ -363,7 +373,7 @@ test(
         }
         assert.fail('Missing ' + text + ' in ' + log.slice(-6000))
       }
-      async function change(path, content, expected) {
+      async function change(path: string, content: string, expected: string) {
         log = ''
         await writeFile(path, content)
         await waitFor('Server now running')
@@ -373,6 +383,36 @@ test(
       const dist = join(root, 'dist')
       assert.equal(existsSync(join(root, '.flowup/preview')), false)
       const base = 'http://127.0.0.1:' + port
+      const preview = await fetchText(base + '/plugins/flowup-dev-preview/flowup-dev-preview')
+      const { window } = new JSDOM(preview, { url: base, runScripts: 'outside-only' })
+      try {
+        const subscriptions: string[] = []
+        Object.assign(window, {
+          RED: {
+            plugins: {
+              registerPlugin(_name: string, plugin: { onadd(): void }) {
+                plugin.onadd()
+              },
+            },
+            comms: {
+              subscribe(topic: string) {
+                subscriptions.push(topic)
+              },
+            },
+            events: {
+              on(event: string) {
+                subscriptions.push(event)
+              },
+            },
+          },
+        })
+        const source = window.document.querySelector('script')?.textContent
+        assert.ok(source)
+        window.eval(source)
+        assert.deepEqual(subscriptions, ['flowup/dev/ready', 'flows:loaded'])
+      } finally {
+        window.close()
+      }
       const html = await fetchText(base + '/nodes/flowup-watch-first/first')
       const script = html.match(/<script src="(resources\/flowup-watch-first\/[^"]+\.js)"/)?.[1]
       assert.ok(script)
@@ -413,7 +453,7 @@ test(
   },
 )
 
-async function buildCollection(root) {
+async function buildCollection(root: string) {
   const cwd = join(root, 'instruments')
   await mkdir(cwd)
   await writeJson(join(cwd, 'package.json'), { name: 'instruments', version: '1.0.0' })

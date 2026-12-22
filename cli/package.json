@@ -64,9 +64,9 @@
     "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm test:unit && pnpm test:integration && pnpm test:e2e",
     "lint": "oxlint --config ../oxlint.config.ts --deny-warnings . && oxfmt --check .",
     "test": "pnpm build && pnpm test:unit && pnpm test:integration",
-    "test:e2e": "node --test test/e2e/*.test.mjs",
-    "test:integration": "node --test test/node-red-integration.test.mjs",
-    "test:unit": "node --test test/build-failure-safety.test.mjs test/build-safety.test.mjs test/project.test.mjs test/gen-safety.test.mjs test/framework-generation.test.mjs test/wind4.test.mjs && node --conditions=browser --test test/solid-form.test.mjs test/vue-editor.test.mjs",
+    "test:e2e": "tsx --test test/e2e/*.test.ts",
+    "test:integration": "tsx --test test/node-red-integration.test.ts",
+    "test:unit": "tsx --test test/build-failure-safety.test.ts test/build-safety.test.ts test/project.test.ts test/gen-safety.test.ts test/framework-generation.test.ts test/wind4.test.ts && tsx --conditions=browser --test test/solid-form.test.ts test/vue-editor.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
@@ -98,6 +98,9 @@
     "vite": "catalog:"
   },
   "devDependencies": {
+    "@types/jsdom": "catalog:",
+    "jsdom": "26.1.0",
+    "tsx": "catalog:",
     "solid-js": "catalog:",
     "@solidjs/web": "catalog:",
     "tsdown": "catalog:",

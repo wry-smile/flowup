@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
 import type { FlowupConfig } from '../../sdk/define-config'
-import browser from './reload.js?raw'
+import { installReload } from './reload'
 
 export type DevOptions = NonNullable<FlowupConfig['dev']>
 
@@ -47,8 +47,7 @@ module.exports = function (RED) {
     join(dir, 'preview.html'),
     `<script type="text/javascript">
 RED.plugins.registerPlugin('flowup-dev-preview', {onadd() {
-  const initial = ${options}
-  ${browser}
+  (${installReload.toString()})(RED, ${options})
 }})
 </script>`,
   )

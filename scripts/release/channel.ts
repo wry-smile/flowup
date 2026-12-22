@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
-export function releaseChannel(version, tag) {
+export function releaseChannel(version: string, tag: string): 'latest' | 'next' {
   if (tag !== 'v' + version) throw new Error('Expected Git tag v' + version)
   const match = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(-rc\.(?:0|[1-9]\d*))?$/.exec(
     version,

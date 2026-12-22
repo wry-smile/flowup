@@ -10,11 +10,17 @@ test('prepare release branches without changing main or tagging the source commi
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const cwd = join(dir, 'work')
   mkdirSync(join(cwd, 'cli'), { recursive: true })
-  const run = (bin, ...args) =>
+  const run = (bin: string, ...args: string[]) =>
     execFileSync(bin, args, { cwd, encoding: 'utf8', stdio: 'pipe' }).trim()
-  const git = (...args) => run('git', ...args)
-  const prepare = version =>
-    run(process.execPath, resolve(import.meta.dirname, 'prepare.mjs'), version)
+  const git = (...args: string[]) => run('git', ...args)
+  const prepare = (version: string) =>
+    run(
+      process.execPath,
+      '--import',
+      import.meta.resolve('tsx'),
+      resolve(import.meta.dirname, 'prepare.ts'),
+      version,
+    )
 
   git('init', '-b', 'main')
   git('config', 'core.autocrlf', 'false')

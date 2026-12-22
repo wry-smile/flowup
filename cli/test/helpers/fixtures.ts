@@ -1,3 +1,10 @@
+import type { TestContext } from 'node:test'
+type FileMap = Record<string, string>
+type Snapshot = { path: string } & (
+  | { type: 'directory' }
+  | { type: 'symlink'; target: string }
+  | { type: 'file'; size: number; sha256: string }
+)
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { lstat, mkdir, mkdtemp, readdir, readFile, readlink, rm, writeFile } from 'node:fs/promises'
@@ -5,7 +12,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-export async function createTemporaryRoot(testContext, prefix = 'flowup-test-') {
+export async function createTemporaryRoot(testContext: TestContext, prefix = 'flowup-test-') {
   const rootDir = await mkdtemp(join(tmpdir(), prefix))
   testContext.after(async () => {
     await rm(rootDir, { recursive: true, force: true })
@@ -13,7 +20,7 @@ export async function createTemporaryRoot(testContext, prefix = 'flowup-test-') 
   return rootDir
 }
 
-export async function writeJson(filePath, value) {
+export async function writeJson(filePath: string, value: unknown) {
   await mkdir(dirname(filePath), { recursive: true })
   await writeFile(filePath, `${JSON.stringify(value, null, 2)}\n`, 'utf8')
 }
@@ -34,6 +41,22 @@ export async function createBuiltPackage({
   resources = {},
   icons = {},
   locales = {},
+}: {
+  rootDir: string
+  directory: string
+  name: string
+  scope: string
+  nodes?: FileMap
+  plugins?: FileMap
+  dependencies?: FileMap
+  peerDependencies?: FileMap
+  optionalDependencies?: FileMap
+  nodeRedVersion?: string
+  nodeRedDependencies?: string[]
+  files?: FileMap
+  resources?: FileMap
+  icons?: FileMap
+  locales?: FileMap
 }) {
   const packageDir = resolve(rootDir, directory)
   const distDir = join(packageDir, 'dist')
@@ -106,6 +129,11 @@ export async function createBuildFixture({
   scope = 'fixture-node',
   runtime = true,
   editor = true,
+}: {
+  rootDir: string
+  scope?: string
+  runtime?: boolean
+  editor?: boolean
 }) {
   const cliEntryUrl = pathToFileURL(resolve(import.meta.dirname, '../../dist/index.js')).href
   await mkdir(rootDir, { recursive: true })
@@ -140,15 +168,15 @@ export async function createBuildFixture({
   }
 }
 
-export async function snapshotDirectory(rootDir) {
+export async function snapshotDirectory(rootDir: string) {
   if (!existsSync(rootDir)) return null
 
-  const entries = []
+  const entries: Snapshot[] = []
   await walk(rootDir, rootDir, entries)
   return entries
 }
 
-async function walk(rootDir, currentDir, output) {
+async function walk(rootDir: string, currentDir: string, output: Snapshot[]) {
   const entries = await readdir(currentDir, { withFileTypes: true })
   entries.sort((left, right) => left.name.localeCompare(right.name))
 
@@ -177,17 +205,17 @@ async function walk(rootDir, currentDir, output) {
   }
 }
 
-async function writeFileMap(rootDir, files) {
+async function writeFileMap(rootDir: string, files: FileMap) {
   for (const [filePath, content] of Object.entries(files))
     await writeTextFile(join(rootDir, filePath), content)
 }
 
-async function writeTextFile(filePath, content) {
+async function writeTextFile(filePath: string, content: string) {
   await mkdir(dirname(filePath), { recursive: true })
   await writeFile(filePath, content, 'utf8')
 }
 
-function prefixEntryPaths(entries) {
+function prefixEntryPaths(entries: FileMap | undefined) {
   if (!entries) return undefined
   return Object.fromEntries(
     Object.entries(entries).map(([name, entryPath]) => [name, `dist/${entryPath}`]),

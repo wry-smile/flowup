@@ -52,6 +52,6 @@ To rehearse locally, use an absolute output path outside the checkout. Never pac
 archive="$(mktemp -d)/flowup.tgz"
 FLOWUP_REQUIRE_NODE_RED_INTEGRATION=1 FLOWUP_VERIFIED_TARBALL="$archive" pnpm check
 version=$(node -p "require('./cli/package.json').version")
-channel=$(node scripts/release/channel.mjs "v$version")
+channel=$(pnpm exec tsx scripts/release/channel.ts "v$version")
 npm publish "$archive" --dry-run --access public --tag "$channel" --ignore-scripts
 ```

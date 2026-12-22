@@ -1,11 +1,18 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { versionBump, versionBumpInfo } from 'bumpp'
-import semver from 'semver'
-import { releaseChannel } from './channel.mjs'
+import { type VersionBumpRelease, versionBump, versionBumpInfo } from 'bumpp'
+import { isLessThan } from 'verkit'
+import { releaseChannel } from './channel'
 
-function git(...args) {
+function git(...args: string[]) {
   return execFileSync('git', args, { encoding: 'utf8' }).trim()
+}
+
+function isRelease(value: string): value is VersionBumpRelease {
+  return (
+    ['prompt', 'next', 'prerelease', 'patch', 'minor', 'major'].includes(value) ||
+    /^v?\d+\.\d+\.\d+(-rc\.\d+)?$/.test(value)
+  )
 }
 
 async function prepare() {
@@ -15,17 +22,21 @@ async function prepare() {
   if (git('rev-parse', 'HEAD') !== git('rev-parse', 'FETCH_HEAD'))
     throw new Error('Local and remote main must match. Sync main before releasing.')
 
+  const release = process.argv[2] ?? 'prompt'
+  if (!isRelease(release) || process.argv.length > 3)
+    throw new Error('Expected a release type or a version such as 3.0.0-rc.0.')
   const files = ['cli/package.json']
   const { currentVersion, newVersion } = (
     await versionBumpInfo({
       files,
       preid: 'rc',
-      release: process.argv[2] ?? 'prompt',
+      release,
     })
   ).results
+  if (!isRelease(newVersion)) throw new Error('Invalid version from bumpp.')
   const tag = 'v' + newVersion
   const channel = releaseChannel(newVersion, tag)
-  if (semver.lt(newVersion, currentVersion)) throw new Error('Cannot release an older version.')
+  if (isLessThan(newVersion, currentVersion)) throw new Error('Cannot release an older version.')
   if (git('ls-remote', '--tags', 'origin', 'refs/tags/' + tag))
     throw new Error(tag + ' already exists on origin.')
 
