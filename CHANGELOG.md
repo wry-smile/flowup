@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0.0-rc.0 (unreleased)
+## 3.0.0-rc.0
 
 ### Breaking changes
 
